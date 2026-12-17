@@ -2,7 +2,7 @@ version: "1.0"
 name: Dexter
 language: asm
 created_at: 2026-10-16T21:37:42.3649225-03:00
-updated_at: 2026-10-22T22:30:18.1015927-03:00
+updated_at: 2026-12-16T21:24:55.4487389-03:00
 files:
     include\dexter.inc:
         imports:
@@ -476,9 +476,9 @@ files:
             - DEX_VER_MINOR
             - DEX_VER_PATCH
         package: ""
-        size: 5431
-        modified_at: 2026-10-22T09:13:47.8990844-03:00
-        hash: a6a0e551488281f322af48f5217c835c2a565f0f47d8509923777e48c20b8243
+        size: 5291
+        modified_at: 2026-12-16T21:23:59.056198-03:00
+        hash: b71cbfefe358c0d730179b4968f8354c052e4a943e368be9a8800696e4e6a1ce
     src\cli\parse_args.asm:
         imports:
             - win64.inc
@@ -593,9 +593,9 @@ files:
             - DexConfig.compare_path
             - DF_CMP
         package: ""
-        size: 28930
-        modified_at: 2026-10-22T09:23:47.8223285-03:00
-        hash: 068f3d665d76ae3e3ea12b627ce6439ccdd89c007aae0dc5ea73897a6d98adda
+        size: 29130
+        modified_at: 2026-12-16T21:20:56.4137781-03:00
+        hash: 5f4a4e799805458187ed6d6f564f2bf92173a57603222f70faab54321cd837f4
     src\diag\compare.asm:
         imports:
             - win64.inc

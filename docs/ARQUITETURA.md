@@ -49,7 +49,7 @@ dex_disasm_one + dex_build_operands (semantics.asm)
               ─► R-6.4 lift (DexOp->IR) + codegen (IR->AsmBuf via emit_native)
 ```
 
-Estado em 2026-10-22 (R-6.1-R-6.5 fechados; suíte 426/426 em 1.2.417;
+Estado em 2026-12-16 (R-6.1-R-6.5 fechados; suíte 470/470 em 1.2.437;
 D-19 2b fechada — import table simbólica no `win64 -native` —, 2c fix:
 disp32 RIP relocável + REX exato + `bss` nobits, 2c-3 tail de `.data` e
 2c-2 recusa honesta do EH C++ do GCC por ADR-0004):

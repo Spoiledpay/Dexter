@@ -38,7 +38,7 @@ s_help_txt:
     db "  -start <RVA>           Endereco inicial (hex, ex: 0x1000)", 13, 10
     db "  -end   <RVA>           Endereco final", 13, 10
     db "  -hex                   Emite bytes originais como comentario", 13, 10
-    db "  -nop-pad               Preenche gaps com NOPs", 13, 10
+    db "  -nop-pad               0x90/0xCC em codigo viram nop/int3 reais", 13, 10
     db "  -no-imports            Nao gera stubs de imports", 13, 10
     db "  -no-relocs             Ignora tabela de relocations", 13, 10
     db "  -strings               Detecta strings e cria bloco db", 13, 10
@@ -55,8 +55,6 @@ s_help_txt:
     db "  -snapshot <arq.json>   Fingerprint (FNV-1a+size+layout) em arquivo", 13, 10
     db "  -compare <outro.exe>   Diff de dois binarios (identical/different)", 13, 10
     db "  --doctor               Toolchain + versao (inspect-only)", 13, 10
-    db "  -snapshot <arq.json>   Fingerprint (FNV-1a+size+layout) em arquivo", 13, 10
-    db "  -compare <outro.exe>   Diff de dois binarios (identical/different)", 13, 10
     db 13, 10
     db "Diagnostico:", 13, 10
     db "  -v                     Verbose (nivel 1)", 13, 10
@@ -65,7 +63,7 @@ s_help_txt:
     db "  -ver                   Mostra versao", 13, 10
     db "  -h, --help             Esta ajuda", 13, 10
     db 13, 10
-    db "Codigos de retorno: 0 ok | 1 uso | 2 I/O | 3 PE invalido | 4 opcode | 5 rebuild", 13, 10
+    db "Codigos de retorno: 0 ok | 1 uso | 2 I/O | 3 PE invalido | 4 opcode/recusa EH GCC | 5 rebuild", 13, 10
     db 13, 10
     db "Exemplos:", 13, 10
     db "  dexter.exe app.exe -o app.asm -hex -v", 13, 10

@@ -88,7 +88,7 @@ out\dexter.exe tests\var64.exe -o tests\out\var64_bin.asm -m bin -r -O tests\out
 fc /b tests\var64.exe tests\out\var64_bin.exe
 
 :: full test suite
-tests\run_tests.bat               &:: 426/426
+tests\run_tests.bat               &:: 470/470
 ```
 
 ### Analysis examples
@@ -131,7 +131,7 @@ Exit codes: `0` success, `1` usage error, `2` I/O, `3` invalid PE,
 
 ## Tests
 
-- **Fast suite** (`tests\run_tests.bat`): **464/464 OK** on 1.2.435.
+- **Fast suite** (`tests\run_tests.bat`): **470/470 OK** on 1.2.437.
 - **Slow suite** (`tests\run_slow.bat`): **7/7 OK** — ld.lld 68 MB
   byte-identical + gcc 2 MB byte-identical and compiling `hello.c`.
 - **Fuzz** (`tests/fuzz_pe.py`): corrupted PEs must never crash/hang;
@@ -143,7 +143,7 @@ Exit codes: `0` success, `1` usage error, `2` I/O, `3` invalid PE,
 
 ## Current version
 
-**Dexter 1.2.435** (`-ver`). The patch number is incremented on every
+**Dexter 1.2.437** (`-ver`). The patch number is incremented on every
 `build.bat` via `version.bin` + `tools\bump_version.ps1`.
 
 ## Known limitations (honest)

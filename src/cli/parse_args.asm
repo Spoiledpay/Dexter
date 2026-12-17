@@ -1257,6 +1257,10 @@ dex_parse_args:
     inc r12
     jmp .ws_v
 .tk_v:
+    ; valor sem aspas comecando com '-' e a proxima flag: valor ausente.
+    ; (caminho literamente iniciado por '-' pode ser passado entre aspas.)
+    cmp al, 45                ; '-'
+    je .nv_none
     cmp al, 34
     je .tk_vq
     mov rax, r12

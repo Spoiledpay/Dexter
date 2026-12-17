@@ -3,7 +3,7 @@
 > Arquivo de acompanhamento. Leitura: `skill.md` → `Projeto.md` → este arquivo → `docs/ROADMAP.md`.
 > Marcar `[x]` somente com teste verde (`tests\run_tests.bat`). Nada é "pronto" sem prova.
 
-## 0. Onde estamos (2026-10-22, Dexter 1.2.435)
+## 0. Onde estamos (2026-12-16, Dexter 1.2.437)
 
 - [x] Fases 0–4 + modo `-m bin` (round-trip byte-idêntico hello/var64)
 - [x] R-6.1 `-native` opt-in (round-trip corpus simples)
@@ -46,7 +46,7 @@
 - [x] Build: `build.bat` (`[0/3]` versão → `[1/3]` nasm → `[2/3]` link). Requer `nasm.exe` + `link.exe` + `kernel32.lib`
 - [x] CTX (`ctx.exe`, no PATH): `build.bat` registra proveniência (`ctx build record out\dexter.exe`) + atualiza índice (`ctx scan`) a cada build (best-effort). Uso obrigatório em `skill.md` §10 (descoberta/memórias/decisões/build/auditoria). `.ctx/` ignorado; `.ctx.yaml` versionado. Higiene: `tests/ld.lld.asm` (734 MB gerado) destrackeado (estourava o índice do CTX a ~3 GB).
 - [x] Versão: `version.bin` (magic `DXVB`) + `tools/bump_version.ps1` + `-ver`/banner dinâmicos
-- [x] Suite rápida: `tests\run_tests.bat` (seções `[0]`–`[58]`, 426 checks em 1.2.419; 403 com `DEXTER_SKIP_LARGE=1`)
+- [x] Suite rápida: `tests\run_tests.bat` (seções `[0]`–`[61]` + `[2b]`, 470 checks em 1.2.437; 447 com `DEXTER_SKIP_LARGE=1`)
 - [x] Suite lenta: `tests\run_slow.bat` (`[S1]` round-trip `ld.lld.exe` 68 MB + `[S2]` gcc byte-idêntico+comportamento)
 - [x] Corpus: `hello/tiny/loop/strings/no_relocs/jtable/t32` (round-trip bin-native) + `var64/gcc/ld.lld` (bin) + `gcc` (`-native-bin` byte-idêntico + comportamento = R-8.2 FECHADA) + negativos `var32/link` (saída 3)
 - [x] Regra D-12: checar dexter com `if !errorlevel! NEQ 0` (crash é negativo; `if errorlevel 1` ignora AV)
@@ -217,8 +217,8 @@ Inspiração REA: `binary_overview` / `inspect_analysis_view` / `--json` / evide
   com mensagem `pcrel` + `-m bin`; geração pura segue e o caminho fiel do
   `exc` é `-m bin -native -r` (exit 42). Gates de rebuild migraram de `exc`
   para `var64` (5 dirs/62 imports) e `notepad`. `PE_NOTES §30`.
-- Placar honesto: **464 passam, 0 falham** (`tests\run_tests.bat → 464/464 OK`
-  em 1.2.435; 441/441 em `DEXTER_SKIP_LARGE=1`). Lenta `run_slow.bat`:
+- Placar honesto: **470 passam, 0 falham** (`tests\run_tests.bat → 470/470 OK`
+  em 1.2.437; 447/447 em `DEXTER_SKIP_LARGE=1`). Lenta `run_slow.bat`:
   **7/7**. Build: `build.bat` OK. CI GitHub Actions: verde no commit
   publicado da 1.2.435.
 - [x] **Publicação 1.2.419** (2026-10-22): README PT/EN/CN, GitHub Sponsors,

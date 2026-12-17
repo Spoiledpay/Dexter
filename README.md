@@ -85,7 +85,7 @@ out\dexter.exe tests\var64.exe -o tests\out\var64_bin.asm -m bin -r -O tests\out
 fc /b tests\var64.exe tests\out\var64_bin.exe
 
 :: suíte completa
-tests\run_tests.bat               &:: 426/426
+tests\run_tests.bat               &:: 470/470
 ```
 
 ### Exemplos de análise
@@ -128,7 +128,7 @@ Códigos de retorno: `0` sucesso, `1` uso incorreto, `2` I/O, `3` PE inválido,
 
 ## Testes
 
-- **Suíte rápida** (`tests\run_tests.bat`): **464/464 OK** em 1.2.435.
+- **Suíte rápida** (`tests\run_tests.bat`): **470/470 OK** em 1.2.437.
 - **Suíte lenta** (`tests\run_slow.bat`): **7/7 OK** — ld.lld 68 MB
   byte-idêntico + gcc 2 MB byte-idêntico e compilando `hello.c`.
 - **Fuzz** (`tests/fuzz_pe.py`): PE corrompido nunca deve crashar/hang;
@@ -140,7 +140,7 @@ Códigos de retorno: `0` sucesso, `1` uso incorreto, `2` I/O, `3` PE inválido,
 
 ## Versão atual
 
-**Dexter 1.2.435** (`-ver`). O patch é incrementado a cada `build.bat` via
+**Dexter 1.2.437** (`-ver`). O patch é incrementado a cada `build.bat` via
 `version.bin` + `tools\bump_version.ps1`.
 
 ## Limites conhecidos (honestos)

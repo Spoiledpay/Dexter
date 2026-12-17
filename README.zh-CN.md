@@ -83,7 +83,7 @@ out\dexter.exe tests\var64.exe -o tests\out\var64_bin.asm -m bin -r -O tests\out
 fc /b tests\var64.exe tests\out\var64_bin.exe
 
 :: 完整测试套件
-tests\run_tests.bat               &:: 426/426
+tests\run_tests.bat               &:: 470/470
 ```
 
 ### 分析示例
@@ -126,7 +126,7 @@ out\dexter.exe app.exe --doctor
 
 ## 测试
 
-- **快速套件**（`tests\run_tests.bat`）：1.2.435 下 **464/464 通过**。
+- **快速套件**（`tests\run_tests.bat`）：1.2.437 下 **470/470 通过**。
 - **慢速套件**（`tests\run_slow.bat`）：**7/7 通过** —— ld.lld 68 MB
   字节一致 + gcc 2 MB 字节一致，并能编译 `hello.c`。
 - **模糊测试**（`tests/fuzz_pe.py`）：损坏的 PE 不得崩溃/挂起；
@@ -138,7 +138,7 @@ out\dexter.exe app.exe --doctor
 
 ## 当前版本
 
-**Dexter 1.2.435**（`-ver`）。每次运行 `build.bat` 都会通过
+**Dexter 1.2.437**（`-ver`）。每次运行 `build.bat` 都会通过
 `version.bin` + `tools\bump_version.ps1` 递增补丁号。
 
 ## 已知限制（如实说明）

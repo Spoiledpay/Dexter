@@ -52,6 +52,13 @@ Versão atual sempre via `-ver` (lida de `version.bin` no build;
 Em modo `-m bin` as flags de desassemblagem são ignoradas (aviso em stderr,
 exceto com `-q`); `-hex` continua valendo para os comentários de VA.
 
+Opções que exigem valor (`-o`, `-O`, `-m`, `-L`, `-N`, `-s`, `-start`, `-end`,
+`-emit`, `-depth`, `-func`, `-xrefs`, `-trace`, `-snapshot`, `-compare`)
+retornam **1** (`option requires a value`) quando o valor está ausente ou
+quando o próximo token sem aspas começa com `-` (é tratado como a próxima
+flag, nunca consumido como caminho). Um valor literal iniciado por `-` pode
+ser passado entre aspas.
+
 ## Diagnóstico
 
 | Flag | Efeito |

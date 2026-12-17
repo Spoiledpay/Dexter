@@ -1,7 +1,7 @@
 # Dexter — Roadmap (requisitos R-x.y + status real)
 
 Legenda: `[x]` implementado + testado em Windows (`tests\run_tests.bat`
-**464/464 OK** em 1.2.434; lenta `run_slow.bat` **7/7**); `[ ]` futuro.
+**470/470 OK** em 1.2.437; lenta `run_slow.bat` **7/7**); `[ ]` futuro.
 IDs estáveis para branches/commits. **Fonte única da fila de execução:**
 `marco.md` §8 — este arquivo registra o status por requisito.
 

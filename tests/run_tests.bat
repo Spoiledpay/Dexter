@@ -92,6 +92,23 @@ if errorlevel 1 ( echo "  FALHA: banner sem opcoes" & set /a FAIL+=1 ) else ( ec
 "%DX%" --bogus -q >nul 2>&1
 if not errorlevel 1 ( echo "  FALHA: --bogus deveria retornar 1" & set /a FAIL+=1 ) else ( echo "  OK: --bogus retorna 1" & set /a PASS+=1 )
 
+echo === [2b] opcoes com valor nao consomem flag seguinte ===
+rem BUG b98b8d54: -O/-o sem valor consumiam a flag seguinte (-q) como
+rem caminho, gravavam <input>.asm default e criavam arquivo "-q".
+copy /y tests\hello.exe tests\out\cli_val.exe >nul 2>&1
+if exist tests\out\cli_val.asm del /q tests\out\cli_val.asm >nul 2>&1
+if exist ".\-q" del /q ".\-q" >nul 2>&1
+"%DX%" tests\out\cli_val.exe -O -q >nul 2>&1
+if !errorlevel! NEQ 1 ( echo "  FALHA: -O -q deveria retornar 1" & set /a FAIL+=1 ) else ( echo "  OK: -O -q retorna 1" & set /a PASS+=1 )
+if exist tests\out\cli_val.asm ( echo "  FALHA: -O -q gerou .asm default" & set /a FAIL+=1 ) else ( echo "  OK: -O -q nao gerou .asm" & set /a PASS+=1 )
+if exist ".\-q" ( echo "  FALHA: -O -q criou arquivo -q" & set /a FAIL+=1 ) else ( echo "  OK: -O -q nao criou -q" & set /a PASS+=1 )
+"%DX%" tests\out\cli_val.exe -o -q >nul 2>&1
+if !errorlevel! NEQ 1 ( echo "  FALHA: -o -q deveria retornar 1" & set /a FAIL+=1 ) else ( echo "  OK: -o -q retorna 1" & set /a PASS+=1 )
+if exist ".\-q" ( echo "  FALHA: -o -q criou arquivo -q" & set /a FAIL+=1 ) else ( echo "  OK: -o -q nao criou -q" & set /a PASS+=1 )
+"%DX%" tests\out\cli_val.exe -m -q >nul 2>&1
+if !errorlevel! NEQ 1 ( echo "  FALHA: -m -q deveria retornar 1" & set /a FAIL+=1 ) else ( echo "  OK: -m -q retorna 1" & set /a PASS+=1 )
+del /q tests\out\cli_val.exe >nul 2>&1
+
 echo === [3] negativos (PE invalido - 3 - + x32 valido - 0 - ===
 "%DX%" tests\var32.exe -o tests\out\neg.asm -q >nul 2>&1
 if !errorlevel! EQU 0 ( echo "  OK: var32 x32 aceito (0)" & set /a PASS+=1 ) else ( echo "  FALHA: var32 deveria retornar 0" & set /a FAIL+=1 )
@@ -1030,7 +1047,9 @@ if errorlevel 1 ( echo "  FALHA: golden thunks notepad (bound->raw)" & type test
 echo === [48] hint/name + nomes de DLL simbolicos (R-5.3 F4) ===
 rem Oraculo: cada IMAGE_IMPORT_BY_NAME sai `dw <hint>` + `db "<nome>", 0` e o
 rem Name do descritor sai `db "<dll>", 0`; bytes identicos (fc ja checado).
-findstr /c:"dw 0x186" tests\out\hello_nb.asm >nul 2>&1
+rem O valor do hint depende do kernel32.lib/SDK local (0x186, 0x18B, ...);
+rem a conferencia exata fica no oraculo pe_impdesc.py abaixo (le o PE real).
+findstr /r /c:"dw 0x[0-9A-F][0-9A-F]" tests\out\hello_nb.asm >nul 2>&1
 if errorlevel 1 ( echo "  FALHA: hint/name nao-simbolico (hello)" & set /a FAIL+=1 ) else ( echo "  OK: hint/name simbolico (hello)" & set /a PASS+=1 )
 findstr /c:"KERNEL32.dll" tests\out\hello_nb.asm >nul 2>&1
 if errorlevel 1 ( echo "  FALHA: nome de DLL nao-simbolico (hello)" & set /a FAIL+=1 ) else ( echo "  OK: nome de DLL simbolico (hello)" & set /a PASS+=1 )

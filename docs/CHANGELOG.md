@@ -2,6 +2,39 @@
 
 Formato: Keep a Changelog. Versões: `vX.Y.Z` (motor.novidades.correções).
 
+## [1.2.437] — CLI: valor de opção não consome flag + teste [48] portável (2026-12-16)
+
+### Corrigido
+
+- **CLI (`src/cli/parse_args.asm .next_val`)**: valor sem aspas iniciado por
+  `-` agora é tratado como valor ausente (exit 1, `option requires a value`).
+  Antes `dexter x.exe -O -q` consumia `-q` como caminho do `.exe`, gravava o
+  `<input>.asm` default e criava um arquivo `-q` no diretório atual. Valor
+  literal iniciado por `-` continua possível entre aspas. Nova seção `[2b]`
+  na suíte (6 checks) trava `-O -q`, `-o -q` e `-m -q`.
+- **Teste `[48]`**: a checagem do hint de `ExitProcess` não fixa mais
+  `dw 0x186` (o valor varia com o `kernel32.lib`/SDK local: nesta máquina saiu
+  `0x18B`); o oráculo `tests/pe_impdesc.py` continua conferindo o valor exato
+  contra os bytes do PE real.
+
+### Alterado
+
+- `src/cli/help.asm`: removidas linhas duplicadas de `-snapshot`/`-compare`;
+  texto de `-nop-pad` alinhado ao comportamento real e código 4 documentado
+  como `opcode/recusa EH GCC`.
+- Limpeza: `raw` (sobra de teste) removido; docs sincronizados com 1.2.437
+  (`470/470`, seções `[0]`–`[61]` + `[2b]`).
+- **Escopo do `skill.md` §9**: o sistema `error[Hxxx]`/`warning[Wxxx]`,
+  `--warn-as-error`, `--max-errors=N` e `aviso.md` não existe no Dexter
+  (CLI usa códigos de retorno 0–5). Registrado como fora de escopo do Dexter
+  (herdado de template de compilador); não implementado.
+
+### Verificado
+
+- `build.bat` limpo (1.2.437) + `tests\run_tests.bat` **470/470 OK** (local).
+- `tests\run_slow.bat` **7/7 OK** (rodado antes do fix; sem mudança em
+  geração/rebuild).
+
 ## [1.2.435] — Publicação: VEX2/x87/índice x64, README trilíngue e CI (2026-10-22)
 
 ### Adicionado
