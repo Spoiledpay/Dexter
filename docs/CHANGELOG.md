@@ -24,6 +24,10 @@ Formato: Keep a Changelog. Versões: `vX.Y.Z` (motor.novidades.correções).
   como `opcode/recusa EH GCC`.
 - Limpeza: `raw` (sobra de teste) removido; docs sincronizados com 1.2.437
   (`470/470`, seções `[0]`–`[61]` + `[2b]`).
+- `tests\run_tests.bat`: `echo` das seções `[58]` (`vsize>raw`) e `[12b]`
+  (`RIP->dados`) tinha `>` não escapado, que o `cmd.exe` interpretava como
+  redirecionamento — criava `raw` e sobrescrevia o arquivo rastreado `dados`.
+  Texto reescrito sem `>`; `dados` (artefato do baseline) removido do índice.
 - **Escopo do `skill.md` §9**: o sistema `error[Hxxx]`/`warning[Wxxx]`,
   `--warn-as-error`, `--max-errors=N` e `aviso.md` não existe no Dexter
   (CLI usa códigos de retorno 0–5). Registrado como fora de escopo do Dexter

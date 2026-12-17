@@ -277,7 +277,7 @@ if exist tests\out\codegen_check.exe (
     if errorlevel 1 ( echo "  FALHA: sem jmp imp no texto" & set /a FAIL+=1 ) else ( echo "  OK: jmp imp no texto" & set /a PASS+=1 )
 )
 
-echo === [12b] R-labels nativos (refs RIP->dados viram label) ===
+echo === [12b] R-labels nativos (refs RIP para dados viram label) ===
 "%DX%" tests\hello.exe -o tests\out\nat_hello.asm -native -q
 if !errorlevel! NEQ 0 ( echo "  FALHA: generate -native hello" & set /a FAIL+=1 ) else ( echo "  OK: generate -native hello" & set /a PASS+=1 )
 findstr /c:"[rel label_" tests\out\nat_hello.asm >nul 2>&1
@@ -1270,7 +1270,7 @@ if !errorlevel! NEQ 0 ( echo "  FALHA: rebuild -native var64 (2c)" & set /a FAIL
 tests\out\d19v.exe > nul 2>&1
 if !errorlevel! NEQ 0 ( echo "  FALHA: comportamento var64 (era 0)" & set /a FAIL+=1 ) else ( echo "  OK: var64 win64 reconstruido roda (exit 0)" & set /a PASS+=1 )
 
-echo === [58] D-19 fatia 2c-3: .data com vsize>raw (tail zerado + labels) ===
+echo === [58] D-19 fatia 2c-3: .data com vsize maior que raw (tail zerado + labels) ===
 rem Fixture controlado: tests\taildata.asm tem m1/m2 em .data; o patch reduz
 rem SizeOfRawData para 0x400 (loader zera o tail). O original patchado sai 42;
 rem o rebuildado tem de sair 42 tambem e manter vsize/raw e os labels do tail.
