@@ -34,6 +34,7 @@ extern s_sse
 extern dex_x87_mne
 extern dex_x87_form
 extern dex_vex2_desc
+extern dex_vex3_desc
 extern s_retf
 extern s_int3
 extern s_int
@@ -199,15 +200,31 @@ dex_build_operands:
     je .len2
     jmp .no                    ; len3 (0F38/3A): db
 .bm_vex:
-    ; 2b: VEX2 (C5, mapa 0F) pela tabela gerada; VEX3/EVEX -> db (2c/2d).
+    ; 2b/2c: VEX2 (C5, mapa 0F) e VEX3 (C4, mapas 0F/38/3A) pelas tabelas
+    ; derivadas; EVEX (enc=2) segue db ate 2d.
     cmp byte [rbx+Insn.enc], 1
     jne .no
+    cmp byte [rbx+Insn.vex_mm], 1
+    jb .no
+    cmp byte [rbx+Insn.vex_mm], 3
+    ja .no
+    cmp byte [rbx+Insn.vex_npre], 2
+    je .bv2_call
+    cmp byte [rbx+Insn.vex_npre], 3
+    jne .no
+    mov rcx, rbx
+    sub rsp, 40
+    call dex_vex3_desc
+    add rsp, 40
+    jmp .bv_desc
+.bv2_call:
     cmp byte [rbx+Insn.vex_mm], 1
     jne .no
     mov rcx, rbx
     sub rsp, 40
     call dex_vex2_desc
     add rsp, 40
+.bv_desc:
     test rax, rax
     jz .no
     push rsi
@@ -239,13 +256,31 @@ dex_build_operands:
     shr ecx, 6
     cmp ecx, 3
     je .bv_rmreg
-    ; memória: size pela classe (M/M4/M8); .build_rm monta base/index/disp/seg
+    ; memória: size pela classe (M/M1/M2/M4/M8 ou GPR G32/G64 quando o
+    ; operando r/m vira memoria — ex.: vcvtsi2ss xmm, xmm, qword [mem]);
+    ; .build_rm monta base/index/disp/seg.
     mov r9d, DEX_MEM_NOSZ
+    cmp r10d, VEX_CL_M1
+    jne .bv_m2ck
+    mov r9d, 1
+.bv_m2ck:
+    cmp r10d, VEX_CL_M2
+    jne .bv_m4ck
+    mov r9d, 2
+.bv_m4ck:
     cmp r10d, VEX_CL_M4
     jne .bv_m8ck
     mov r9d, 4
 .bv_m8ck:
     cmp r10d, VEX_CL_M8
+    jne .bv_g32ck
+    mov r9d, 8
+.bv_g32ck:
+    cmp r10d, VEX_CL_G32
+    jne .bv_g64ck
+    mov r9d, 4
+.bv_g64ck:
+    cmp r10d, VEX_CL_G64
     jne .bv_mgo
     mov r9d, 8
 .bv_mgo:
@@ -2549,21 +2584,33 @@ dex_build_operands:
     ret
 .br_bp:
     mov ecx, 5
+    cmp byte [rbx+Insn.enc], 0
+    jne .br_bp_vex
     cmp byte [rbx+Insn.has_rex], 0
     je .br_setbase
     test byte [rbx+Insn.rex], 1  ; REX.B?
     jz .br_setbase
     add ecx, 8                   ; r13
     jmp .br_setbase
+.br_bp_vex:
+    movzx eax, byte [rbx+Insn.vex_b]
+    add ecx, eax
+    jmp .br_setbase
 .br_base:
-    ; base = rm + REX.B
+    ; base = rm + extensao B (REX.B ou VEX/EVEX.B)
     movzx ecx, byte [rbx+Insn.modrm]
     and ecx, 7
+    cmp byte [rbx+Insn.enc], 0
+    jne .br_base_vex
     cmp byte [rbx+Insn.has_rex], 0
     je .br_setbase
     test byte [rbx+Insn.rex], 1
     jz .br_setbase
     add ecx, 8
+    jmp .br_setbase
+.br_base_vex:
+    movzx eax, byte [rbx+Insn.vex_b]
+    add ecx, eax
 .br_setbase:
     mov [rsi+DexOp.base], cl
     jmp .br_memret
@@ -2574,23 +2621,35 @@ dex_build_operands:
     and ecx, 7                   ; idx0-7
     mov edx, eax
     and edx, 7                   ; base0-7
-    ; index: 4 sem REX.X → ausente
+    ; index: 4 sem extensao X -> ausente; VEX/EVEX.X (0/8) vale como REX.X
     cmp ecx, 4
     jne .br_idx
+    cmp byte [rbx+Insn.enc], 0
+    jne .br_idx_vex_none
     cmp byte [rbx+Insn.has_rex], 0
-    je .br_noidx
+    je .br_idxdone
     test byte [rbx+Insn.rex], 2  ; REX.X?
-    jz .br_noidx
+    jz .br_idxdone
     add ecx, 8                   ; r12
     jmp .br_idxok
-.br_noidx:
-    jmp .br_idxdone
+.br_idx_vex_none:
+    movzx eax, byte [rbx+Insn.vex_x]
+    test eax, eax
+    jz .br_idxdone
+    add ecx, eax                 ; r12
+    jmp .br_idxok
 .br_idx:
+    cmp byte [rbx+Insn.enc], 0
+    jne .br_idx_ext_vex
     cmp byte [rbx+Insn.has_rex], 0
     je .br_idxok
     test byte [rbx+Insn.rex], 2
     jz .br_idxok
     add ecx, 8
+    jmp .br_idxok
+.br_idx_ext_vex:
+    movzx eax, byte [rbx+Insn.vex_x]
+    add ecx, eax
 .br_idxok:
     mov [rsi+DexOp.index], cl
 .br_idxdone:
@@ -2610,11 +2669,17 @@ dex_build_operands:
     cmp eax, 5
     je .br_sibabs                ; sem base (disp abs já em val)
 .br_sibbase:
+    cmp byte [rbx+Insn.enc], 0
+    jne .br_sibbase_vex
     cmp byte [rbx+Insn.has_rex], 0
     je .br_sibbok
     test byte [rbx+Insn.rex], 1
     jz .br_sibbok
     add eax, 8
+    jmp .br_sibbok
+.br_sibbase_vex:
+    movzx edx, byte [rbx+Insn.vex_b]
+    add eax, edx
 .br_sibbok:
     mov [rsi+DexOp.base], al
     jmp .br_memret
@@ -2662,11 +2727,17 @@ dex_build_operands:
     jmp .br_a32set
 .br_a32base:
     ; base = rm (REX.B estende mesmo com 67)
+    cmp byte [rbx+Insn.enc], 0
+    jne .br_a32base_vex
     cmp byte [rbx+Insn.has_rex], 0
     je .br_a32set
     test byte [rbx+Insn.rex], 1
     jz .br_a32set
     add ecx, 8
+    jmp .br_a32set
+.br_a32base_vex:
+    movzx edx, byte [rbx+Insn.vex_b]
+    add ecx, edx
 .br_a32set:
     mov [rsi+DexOp.base], cl
     jmp .br_memret
@@ -2680,11 +2751,17 @@ dex_build_operands:
     cmp eax, 5
     je .br_abs                    ; base101+mod00 = disp abs → db
 .br_a32sb:
+    cmp byte [rbx+Insn.enc], 0
+    jne .br_a32sb_vex
     cmp byte [rbx+Insn.has_rex], 0
     je .br_a32ss
     test byte [rbx+Insn.rex], 1
     jz .br_a32ss
     add eax, 8
+    jmp .br_a32ss
+.br_a32sb_vex:
+    movzx edx, byte [rbx+Insn.vex_b]
+    add eax, edx
 .br_a32ss:
     mov [rsi+DexOp.base], al
     ; index SIB (igual 64; addr32 ignora REX.X? NÃO — REX vale. mesmo código:)
@@ -2694,18 +2771,32 @@ dex_build_operands:
     and ecx, 7
     cmp ecx, 4
     jne .br_a32ix
+    cmp byte [rbx+Insn.enc], 0
+    jne .br_a32ixv_none
     cmp byte [rbx+Insn.has_rex], 0
     je .br_a32done
     test byte [rbx+Insn.rex], 2
     jz .br_a32done
     add ecx, 8
     jmp .br_a32ixs
+.br_a32ixv_none:
+    movzx eax, byte [rbx+Insn.vex_x]
+    test eax, eax
+    jz .br_a32done
+    add ecx, eax
+    jmp .br_a32ixs
 .br_a32ix:
+    cmp byte [rbx+Insn.enc], 0
+    jne .br_a32ix_vex
     cmp byte [rbx+Insn.has_rex], 0
     je .br_a32ixs
     test byte [rbx+Insn.rex], 2
     jz .br_a32ixs
     add ecx, 8
+    jmp .br_a32ixs
+.br_a32ix_vex:
+    movzx eax, byte [rbx+Insn.vex_x]
+    add ecx, eax
 .br_a32ixs:
     mov [rsi+DexOp.index], cl
     movzx ecx, byte [rbx+Insn.sib]
@@ -2720,15 +2811,21 @@ dex_build_operands:
     pop rsi
     ret
 .br_reg:
-    ; mod==11: REG (rm + REX.B), size = r9d
+    ; mod==11: REG (rm + extensao B), size = r9d
     movzx eax, byte [rbx+Insn.modrm]
     and eax, 7
     mov ecx, eax
+    cmp byte [rbx+Insn.enc], 0
+    jne .br_reg_vex
     cmp byte [rbx+Insn.has_rex], 0
     je .br_rgok
     test byte [rbx+Insn.rex], 1
     jz .br_rgok
     add ecx, 8
+    jmp .br_rgok
+.br_reg_vex:
+    movzx eax, byte [rbx+Insn.vex_b]
+    add ecx, eax
 .br_rgok:
     mov byte [rsi+DexOp.kind], DEX_OP_REG
     mov [rsi+DexOp.reg], cl

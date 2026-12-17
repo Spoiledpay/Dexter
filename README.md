@@ -41,7 +41,7 @@ Projeto: [github.com/Spoiledpay/Dexter](https://github.com/Spoiledpay/Dexter)
   relocations, recursos e unwind info (`.pdata`/`.xdata`).
 - **Decoder real x86-64/x86**: prefixos legacy, REX, ModRM/SIB, RIP-relative,
   tabelas 1/2/`0F38`/`0F3A`, grupos, x87, VEX/EVEX e 3DNow! (limites
-  byte-exatos; VEX/EVEX/x87 semânticos ainda caem em `db` no `-native`).
+  byte-exatos; VEX2, VEX3 e x87 já saem nativos, EVEX ainda cai em `db`).
 - **`-m win64`**: gera `.asm`, monta com `nasm -f win64` e linka com
   `link.exe`; DataDirectories são remapeados por seção/offset.
 - **`-m bin`**: gera um `.asm` autocontido e monta com `nasm -f bin`;
@@ -85,7 +85,7 @@ out\dexter.exe tests\var64.exe -o tests\out\var64_bin.asm -m bin -r -O tests\out
 fc /b tests\var64.exe tests\out\var64_bin.exe
 
 :: suíte completa
-tests\run_tests.bat               &:: 470/470
+tests\run_tests.bat               &:: 481/481
 ```
 
 ### Exemplos de análise
@@ -128,7 +128,7 @@ Códigos de retorno: `0` sucesso, `1` uso incorreto, `2` I/O, `3` PE inválido,
 
 ## Testes
 
-- **Suíte rápida** (`tests\run_tests.bat`): **470/470 OK** em 1.2.437.
+- **Suíte rápida** (`tests\run_tests.bat`): **481/481 OK** em 1.2.440.
 - **Suíte lenta** (`tests\run_slow.bat`): **7/7 OK** — ld.lld 68 MB
   byte-idêntico + gcc 2 MB byte-idêntico e compilando `hello.c`.
 - **Fuzz** (`tests/fuzz_pe.py`): PE corrompido nunca deve crashar/hang;
@@ -140,7 +140,7 @@ Códigos de retorno: `0` sucesso, `1` uso incorreto, `2` I/O, `3` PE inválido,
 
 ## Versão atual
 
-**Dexter 1.2.437** (`-ver`). O patch é incrementado a cada `build.bat` via
+**Dexter 1.2.440** (`-ver`). O patch é incrementado a cada `build.bat` via
 `version.bin` + `tools\bump_version.ps1`.
 
 ## Limites conhecidos (honestos)
@@ -151,8 +151,8 @@ Códigos de retorno: `0` sucesso, `1` uso incorreto, `2` I/O, `3` PE inválido,
   (ADR-0004). O caminho fiel é `-m bin -native -r`.
 - Índice simbólico de SIB-abs em x64 só é possível quando `ImageBase < 2 GiB`
   (o disp32 é sinal-estendido); acima disso segue numérico e byte-exato.
-- VEX3/EVEX têm decodificação e limites byte-exatos, mas o emissor nativo
-  ainda usa `db` para eles (VEX2 e x87 já saem nativos).
+- EVEX tem decodificação e limites byte-exatos, mas o emissor nativo ainda
+  usa `db` (VEX2, VEX3 e x87 já saem nativos; VEX3 usa `{vex3}`).
 - `-no-imports` desativa a detecção de personalidade GCC (limite declarado).
 - R-6.6 (IR otimizável + backend próprio, sem nasm) segue como evolução.
 

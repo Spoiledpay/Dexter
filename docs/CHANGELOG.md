@@ -2,6 +2,44 @@
 
 Formato: Keep a Changelog. Versões: `vX.Y.Z` (motor.novidades.correções).
 
+## [1.2.440] — VEX3 nativo (2c): mapas 0F/38/3A, W, grupos `/N` (2026-12-16)
+
+### Adicionado
+
+- **VEX3 nativo (2c)**: `src/disasm/vex3.asm` (`dex_vex3_desc`/
+  `dex_vex3_flags`) + tabela derivada `src/disasm/vex3_tbl.inc` gerada por
+  `tools/gen_vex3.py` (capstone + NASM com decorador `{vex3}`): 1347 linhas
+  por `(mm, pp, W, L, opcode)`, 1363 descritores, 16 grupos
+  `ModRM.reg=/N` numa sub-tabela de 8 ponteiros, 623 db declaradas (W/L
+  normalizados e FMA4/is4 com registrador em imm8). O decoder usa os flags
+  derivados para 0F/38/3A (inclusive entradas sem forma) e mantém fallback
+  legado; a semântica reusa `DexOp` e passa a mapear G32/G64 como memória
+  dword/qword; `.build_rm` trata `vex_b`/`vex_x` como extensões B/X;
+  `dex_emit_native` prefixa `{vex3} ` e emite keyword de memória para
+  VEX/EVEX quando o size é explícito (corrige `vcvtsi2ss W=1` sem `qword`).
+- Fixture `tests/vex3nat.asm` (5017 instruções) + manifesto
+  `tests/expected/vex3nat.tsv` + oráculo `tests/vex3_native_check.py`;
+  seção `[62]` (11 checks): 4394 nativas + 623 db, `-m bin -native -r`
+  byte-idêntico (exit 42) e win64 `-native -r` exit 42.
+- `tests/run_tests.bat`: seção `[39]` atualizada para VEX3 nativo
+  (`{vex3} vfmadd213ps`/`{vex3} vpermilps`) e `vex3.obj` no link do driver
+  `imp_check`; corpus `vex3nat` na verificação de integridade `[0]`.
+
+### Verificado
+
+- `build.bat` limpo (1.2.440); `tests\run_tests.bat` **481/481 OK**
+  (local; 458/458 esperado com `DEXTER_SKIP_LARGE=1`).
+- `tests/vex3_native_check.py`: 4394 nativas + 623 db declaradas; `-m bin
+  -native -r` byte-idêntico e exit 42.
+
+### Limites honestos / próxima fila
+
+- EVEX (2d) segue `db` byte-exato (máscara `{k}`, `{z}`, broadcast,
+  rounding e `disp8*N`).
+- Lacuna achada no gerador VEX2 (2b): `gen_vex2.py` não varria grupos
+  `/N`, então `0F 71/72/73/AE` ficaram fora da `vex2_tbl.inc`; registrada
+  no `marco.md`/ROADMAP para correção com a técnica do VEX3.
+
 ## [1.2.437] — CLI: valor de opção não consome flag + teste [48] portável (2026-12-16)
 
 ### Corrigido

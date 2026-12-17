@@ -155,6 +155,8 @@ endstruc
 %define VEX_CL_M8   7   ; memória qword
 %define VEX_CL_I8   8   ; imm8
 %define VEX_CL_G64  9   ; GPR 64 (EVEX/REX.W; futuro)
+%define VEX_CL_M1   10  ; memoria byte
+%define VEX_CL_M2   11  ; memoria word
 
 ; ---- formas de operando x87 (src/disasm/x87.asm; 2a) ----
 %define X87_SH_DB     0   ; sem forma no NASM => db (fstpnce)

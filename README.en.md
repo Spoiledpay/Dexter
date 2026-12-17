@@ -42,8 +42,8 @@ Project: [github.com/Spoiledpay/Dexter](https://github.com/Spoiledpay/Dexter)
   (`.pdata`/`.xdata`).
 - **Real x86-64/x86 decoder**: legacy prefixes, REX, ModRM/SIB,
   RIP-relative addressing, 1/2/`0F38`/`0F3A` tables, groups, x87, VEX/EVEX
-  and 3DNow! (byte-exact lengths; VEX/EVEX/x87 still fall back to `db` in
-  `-native`).
+  and 3DNow! (byte-exact lengths; VEX2, VEX3 and x87 are native, EVEX still
+  falls back to `db`).
 - **`-m win64`**: generates `.asm`, assembles with `nasm -f win64`, and
   links with `link.exe`; DataDirectories are remapped by section/offset.
 - **`-m bin`**: generates a self-contained `.asm` and assembles with
@@ -88,7 +88,7 @@ out\dexter.exe tests\var64.exe -o tests\out\var64_bin.asm -m bin -r -O tests\out
 fc /b tests\var64.exe tests\out\var64_bin.exe
 
 :: full test suite
-tests\run_tests.bat               &:: 470/470
+tests\run_tests.bat               &:: 481/481
 ```
 
 ### Analysis examples
@@ -131,7 +131,7 @@ Exit codes: `0` success, `1` usage error, `2` I/O, `3` invalid PE,
 
 ## Tests
 
-- **Fast suite** (`tests\run_tests.bat`): **470/470 OK** on 1.2.437.
+- **Fast suite** (`tests\run_tests.bat`): **481/481 OK** on 1.2.440.
 - **Slow suite** (`tests\run_slow.bat`): **7/7 OK** — ld.lld 68 MB
   byte-identical + gcc 2 MB byte-identical and compiling `hello.c`.
 - **Fuzz** (`tests/fuzz_pe.py`): corrupted PEs must never crash/hang;
@@ -143,7 +143,7 @@ Exit codes: `0` success, `1` usage error, `2` I/O, `3` invalid PE,
 
 ## Current version
 
-**Dexter 1.2.437** (`-ver`). The patch number is incremented on every
+**Dexter 1.2.440** (`-ver`). The patch number is incremented on every
 `build.bat` via `version.bin` + `tools\bump_version.ps1`.
 
 ## Known limitations (honest)
@@ -154,8 +154,9 @@ Exit codes: `0` success, `1` usage error, `2` I/O, `3` invalid PE,
   `-m bin` (ADR-0004). The faithful path is `-m bin -native -r`.
 - x64 SIB-abs symbolic indexing is only possible when `ImageBase < 2 GiB`
   (the disp32 is sign-extended); above that it stays numeric and byte-exact.
-- VEX3/EVEX are decoded with byte-exact lengths, but the native emitter still
-  uses `db` for them (VEX2 and x87 already emit native instructions).
+- EVEX is decoded with byte-exact lengths, but the native emitter still uses
+  `db` (VEX2, VEX3 and x87 already emit native instructions; VEX3 uses
+  `{vex3}`).
 - `-no-imports` disables GCC personality detection (documented limit).
 - R-6.6 (optimizable IR + own backend, no nasm) remains future work.
 

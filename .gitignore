@@ -10,6 +10,7 @@ out/
 obj/
 tests/out/
 tests/__pycache__/
+tools/__pycache__/
 tests/*.obj
 tests/hello.exe
 tests/*_rt.exe

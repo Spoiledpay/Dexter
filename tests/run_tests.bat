@@ -30,7 +30,7 @@ echo === [0] integridade do corpus ===
 rem Guarda todos os fontes sagrados (nao so hello): qualquer .asm gerado
 rem por engano em cima de um fonte do corpus (ex.: `dexter x.exe -v` usa
 rem o default <input>.asm) e detectado antes de rodar a suite.
-for %%A in (absidx absidx64 hello jtable loop memsz no_relocs sibabs strings taildata tiny tiny32 vex vex2nat x87nat x87nat32) do (
+for %%A in (absidx absidx64 hello jtable loop memsz no_relocs sibabs strings taildata tiny tiny32 vex vex2nat vex3nat x87nat x87nat32) do (
     findstr /c:"FONTE SAGRADA DO CORPUS" "tests\%%A.asm" >nul 2>&1
     if errorlevel 1 (
         echo FALHA: tests\%%A.asm foi sobrescrito - restaure o arquivo.
@@ -344,7 +344,7 @@ echo === [14] imp label-at-slot (driver imp_check: HIT/dup/MISS) ===
 "%NASM%" -f win64 -I obj\ -I include\ -o tests\out\imp_check.obj tests\imp_check.asm
 if errorlevel 1 ( echo "  FALHA: nasm imp_check" & set /a FAIL+=1 ) else ( echo "  OK: nasm imp_check" & set /a PASS+=1 )
 if exist tests\out\imp_check.obj (
-    "%LINKER%" /nologo /subsystem:console /entry:main /out:tests\out\imp_check.exe tests\out\imp_check.obj obj\rebuild.obj obj\asm_buffer.obj obj\memory.obj obj\string.obj obj\hash.obj obj\emit_nasm.obj obj\opcode_tbl.obj obj\decoder.obj obj\prefixes.obj obj\modrm.obj obj\operands.obj obj\semantics.obj obj\x87.obj obj\vex.obj obj\symbols.obj obj\labels.obj obj\strings.obj obj\file_read.obj obj\file_write.obj obj\mmap.obj obj\console.obj obj\pe_load.obj obj\pe_sections.obj obj\pe_imports.obj obj\pe_exports.obj obj\pe_relocs.obj obj\rva.obj obj\pe_unwind.obj obj\lexer.obj obj\parser.obj obj\ast.obj obj\lift.obj obj\codegen.obj obj\log.obj obj\parse_args.obj obj\help.obj "%KLIB%"
+    "%LINKER%" /nologo /subsystem:console /entry:main /out:tests\out\imp_check.exe tests\out\imp_check.obj obj\rebuild.obj obj\asm_buffer.obj obj\memory.obj obj\string.obj obj\hash.obj obj\emit_nasm.obj obj\opcode_tbl.obj obj\decoder.obj obj\prefixes.obj obj\modrm.obj obj\operands.obj obj\semantics.obj obj\x87.obj obj\vex.obj obj\vex3.obj obj\symbols.obj obj\labels.obj obj\strings.obj obj\file_read.obj obj\file_write.obj obj\mmap.obj obj\console.obj obj\pe_load.obj obj\pe_sections.obj obj\pe_imports.obj obj\pe_exports.obj obj\pe_relocs.obj obj\rva.obj obj\pe_unwind.obj obj\lexer.obj obj\parser.obj obj\ast.obj obj\lift.obj obj\codegen.obj obj\log.obj obj\parse_args.obj obj\help.obj "%KLIB%"
     if errorlevel 1 ( echo "  FALHA: link imp_check" & set /a FAIL+=1 ) else ( echo "  OK: link imp_check" & set /a PASS+=1 )
 )
 if exist tests\out\imp_check.exe (
@@ -881,8 +881,8 @@ tests\vex.exe >nul 2>&1
 if !errorlevel! EQU 42 ( echo "  OK: vex exit 42" & set /a PASS+=1 ) else ( echo "  FALHA: vex exit!=42" & set /a FAIL+=1 )
 "%DX%" tests\vex.exe -o tests\out\vex_nb.asm -m bin -native -r -O tests\out\vex_nb.exe -q >nul 2>&1
 if !errorlevel! NEQ 0 ( echo "  FALHA: rebuild bin-native vex" & set /a FAIL+=1 ) else ( echo "  OK: rebuild bin-native vex" & set /a PASS+=1 )
-findstr /c:"; vex" tests\out\vex_nb.asm >nul 2>&1
-if errorlevel 1 ( echo "  FALHA: sem rotulo vex" & set /a FAIL+=1 ) else ( echo "  OK: rotulo vex" & set /a PASS+=1 )
+findstr /c:"{vex3}" tests\out\vex_nb.asm >nul 2>&1
+if errorlevel 1 ( echo "  FALHA: sem prefixo vex3" & set /a FAIL+=1 ) else ( echo "  OK: vex3 nativo (prefixo)" & set /a PASS+=1 )
 findstr /c:"; evex" tests\out\vex_nb.asm >nul 2>&1
 if errorlevel 1 ( echo "  FALHA: sem rotulo evex" & set /a FAIL+=1 ) else ( echo "  OK: rotulo evex" & set /a PASS+=1 )
 findstr /c:"; 3dnow" tests\out\vex_nb.asm >nul 2>&1
@@ -898,10 +898,10 @@ findstr /c:"vaddps xmm1, xmm2, xmm3" tests\out\vex_nb.asm >nul 2>&1
 if errorlevel 1 ( echo "  FALHA: VEX2 (vaddps) partido" & set /a FAIL+=1 ) else ( echo "  OK: limite VEX2" & set /a PASS+=1 )
 findstr /c:"vzeroupper" tests\out\vex_nb.asm >nul 2>&1
 if errorlevel 1 ( echo "  FALHA: VEX2 sem modrm (vzeroupper) partido" & set /a FAIL+=1 ) else ( echo "  OK: limite VEX2 sem modrm" & set /a PASS+=1 )
-findstr /c:"db 0xC4, 0xE2, 0x75, 0xA8, 0xC2" tests\out\vex_nb.asm >nul 2>&1
-if errorlevel 1 ( echo "  FALHA: VEX3 0F38 partido" & set /a FAIL+=1 ) else ( echo "  OK: limite VEX3 0F38" & set /a PASS+=1 )
-findstr /c:"db 0xC4, 0xE3, 0x7D, 0x04, 0xC1, 0x1B" tests\out\vex_nb.asm >nul 2>&1
-if errorlevel 1 ( echo "  FALHA: VEX3 0F3A (imm) partido" & set /a FAIL+=1 ) else ( echo "  OK: limite VEX3 0F3A" & set /a PASS+=1 )
+findstr /c:"{vex3} vfmadd213ps ymm0, ymm1, ymm2" tests\out\vex_nb.asm >nul 2>&1
+if errorlevel 1 ( echo "  FALHA: VEX3 0F38 nao nativo" & set /a FAIL+=1 ) else ( echo "  OK: VEX3 0F38 nativo" & set /a PASS+=1 )
+findstr /c:"{vex3} vpermilps ymm0, ymm1, 0x1B" tests\out\vex_nb.asm >nul 2>&1
+if errorlevel 1 ( echo "  FALHA: VEX3 0F3A (imm) nao nativo" & set /a FAIL+=1 ) else ( echo "  OK: VEX3 0F3A nativo" & set /a PASS+=1 )
 findstr /c:"db 0x62, 0xF1, 0x7C, 0x48, 0x10, 0x00" tests\out\vex_nb.asm >nul 2>&1
 if errorlevel 1 ( echo "  FALHA: EVEX partido" & set /a FAIL+=1 ) else ( echo "  OK: limite EVEX" & set /a PASS+=1 )
 findstr /c:"db 0x0F, 0x0F, 0xC1, 0x9E" tests\out\vex_nb.asm >nul 2>&1
@@ -1403,6 +1403,39 @@ if exist tests\out\vex2nat_win_rt.exe (
     tests\out\vex2nat_win_rt.exe >nul 2>&1
     if !errorlevel! EQU 42 ( echo "  OK: rebuild win64 vex2nat sai 42" & set /a PASS+=1 ) else ( echo "  FALHA: rebuild win64 vex2nat nao sai 42" & set /a FAIL+=1 )
 ) else ( echo "  FALHA: sem vex2nat_win_rt.exe" & set /a FAIL+=1 )
+
+echo === [62] VEX3 nativo (2c): mapas 0F/38/3A, W, grupos ===
+rem Fixture gerado por tools\gen_vex3_fixture.py (entrada: expected\vex3.tsv,
+rem derivado por tools\gen_vex3.py com capstone+NASM `{vex3}`). Oraculo
+rem tests\vex3_native_check.py: o texto do Dexter remonta byte-a-byte
+rem (nasm -f bin) e cada instrucao respeita o manifesto (4394 nativas +
+rem 623 db declaradas: W/L reservados/ignorados e FMA4/is4 em imm8).
+"%NASM%" -f win64 -o tests\out\vex3nat.obj tests\vex3nat.asm > tests\out\vex3nat_n.err 2>&1
+if errorlevel 1 ( echo "  FALHA: nasm vex3nat" & type tests\out\vex3nat_n.err & set /a FAIL+=1 ) else ( echo "  OK: nasm vex3nat" & set /a PASS+=1 )
+"%LINKER%" /nologo /nodefaultlib /machine:x64 /subsystem:console /entry:main /out:tests\out\vex3nat.exe tests\out\vex3nat.obj "%KLIB%" > tests\out\vex3nat_l.err 2>&1
+if errorlevel 1 ( echo "  FALHA: link vex3nat" & set /a FAIL+=1 ) else ( echo "  OK: link vex3nat" & set /a PASS+=1 )
+tests\out\vex3nat.exe >nul 2>&1
+if !errorlevel! NEQ 42 ( echo "  FALHA: fixture vex3nat deveria sair 42" & set /a FAIL+=1 ) else ( echo "  OK: fixture vex3nat sai 42" & set /a PASS+=1 )
+"%DX%" tests\out\vex3nat.exe -o tests\out\vex3nat_nat.asm -native -q >nul 2>&1
+if !errorlevel! NEQ 0 ( echo "  FALHA: generate -native vex3nat" & set /a FAIL+=1 ) else ( echo "  OK: generate -native vex3nat" & set /a PASS+=1 )
+"%NASM%" -f win64 -I obj\ -I include\ -o tests\out\vex3nat_nat.obj tests\out\vex3nat_nat.asm > tests\out\vex3nat_na.err 2>&1
+if errorlevel 1 ( echo "  FALHA: nasm do .asm VEX3 nativo (win64)" & type tests\out\vex3nat_na.err & set /a FAIL+=1 ) else ( echo "  OK: .asm VEX3 nativo monta (win64)" & set /a PASS+=1 )
+"%DX%" tests\out\vex3nat.exe -m bin -native -r -O tests\out\vex3nat_rt.exe -o tests\out\vex3nat_bin.asm -q >nul 2>&1
+if !errorlevel! NEQ 0 ( echo "  FALHA: -m bin -native -r vex3nat" & set /a FAIL+=1 ) else ( echo "  OK: -m bin -native -r vex3nat" & set /a PASS+=1 )
+fc /b tests\out\vex3nat.exe tests\out\vex3nat_rt.exe >nul 2>&1
+if errorlevel 1 ( echo "  FALHA: vex3nat bin difere (bytes)" & set /a FAIL+=1 ) else ( echo "  OK: vex3nat bin byte-identico" & set /a PASS+=1 )
+if exist tests\out\vex3nat_rt.exe (
+    tests\out\vex3nat_rt.exe >nul 2>&1
+    if !errorlevel! EQU 42 ( echo "  OK: rebuild vex3nat sai 42" & set /a PASS+=1 ) else ( echo "  FALHA: rebuild vex3nat nao sai 42" & set /a FAIL+=1 )
+) else ( echo "  FALHA: sem vex3nat_rt.exe" & set /a FAIL+=1 )
+python tests\vex3_native_check.py tests\out\vex3nat_bin.asm tests\out\vex3nat.exe tests\expected\vex3nat.tsv "%NASM%" > tests\out\vex3nat_chk.txt 2>&1
+if !errorlevel! NEQ 0 ( echo "  FALHA: oraculo VEX3" & type tests\out\vex3nat_chk.txt & set /a FAIL+=1 ) else ( echo "  OK: oraculo VEX3 (4394 nativas + 623 db)" & set /a PASS+=1 )
+"%DX%" tests\out\vex3nat.exe -native -r -O tests\out\vex3nat_win_rt.exe -o tests\out\vex3nat_win_rt.asm -q >nul 2>&1
+if !errorlevel! NEQ 0 ( echo "  FALHA: rebuild win64 vex3nat" & set /a FAIL+=1 ) else ( echo "  OK: rebuild win64 vex3nat" & set /a PASS+=1 )
+if exist tests\out\vex3nat_win_rt.exe (
+    tests\out\vex3nat_win_rt.exe >nul 2>&1
+    if !errorlevel! EQU 42 ( echo "  OK: rebuild win64 vex3nat sai 42" & set /a PASS+=1 ) else ( echo "  FALHA: rebuild win64 vex3nat nao sai 42" & set /a FAIL+=1 )
+) else ( echo "  FALHA: sem vex3nat_win_rt.exe" & set /a FAIL+=1 )
 
 echo.
 echo =====================================================

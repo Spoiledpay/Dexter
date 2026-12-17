@@ -28,6 +28,7 @@ extern dex_tbl2_mne
 extern dex_tbl38_flag     
 extern dex_tbl3a_flag     
 extern dex_vex2_flags
+extern dex_vex3_flags
 extern dex_build_operands
 extern s_vex
 extern s_evex
@@ -435,27 +436,90 @@ dex_disasm_one:
     je .vex_map0f
     cmp r11d, 2
     je .vex_map38
+    ; 2c: VEX3 mapa 3A usa tabela derivada (flags/ModRM/imm)
+    movzx r8d, byte [r9]
+    cmp byte [r15+Insn.enc], 1
+    jne .vex_m3a_leg
+    cmp byte [r15+Insn.vex_npre], 3
+    jne .vex_m3a_leg
+    push r8
+    mov rcx, r15
+    mov edx, r8d
+    sub rsp, 40
+    call dex_vex3_flags
+    add rsp, 40
+    pop r8
+    test eax, 0x100
+    jz .vex_m3a_leg
+    and eax, 3
+    mov [rbp-80], eax
+    mov ecx, r8d
+    or ecx, 0x3A00
+    mov dword [r15+Insn.opcode_len], 3
+    jmp .vex_set
+.vex_m3a_leg:
     lea rdx, [rel dex_tbl3a_flag]
-    movzx r10d, byte [rdx+rcx]
+    movzx r10d, byte [rdx+r8]
     mov [rbp-80], r10d
+    mov ecx, r8d
     or ecx, 0x3A00
     mov dword [r15+Insn.opcode_len], 3
     jmp .vex_set
 .vex_map38:
+    movzx r8d, byte [r9]
+    cmp byte [r15+Insn.enc], 1
+    jne .vex_m38_leg
+    cmp byte [r15+Insn.vex_npre], 3
+    jne .vex_m38_leg
+    push r8
+    mov rcx, r15
+    mov edx, r8d
+    sub rsp, 40
+    call dex_vex3_flags
+    add rsp, 40
+    pop r8
+    test eax, 0x100
+    jz .vex_m38_leg
+    and eax, 3
+    mov [rbp-80], eax
+    mov ecx, r8d
+    or ecx, 0x3800
+    mov dword [r15+Insn.opcode_len], 3
+    jmp .vex_set
+.vex_m38_leg:
     lea rdx, [rel dex_tbl38_flag]
-    movzx r10d, byte [rdx+rcx]
+    movzx r10d, byte [rdx+r8]
     mov [rbp-80], r10d
+    mov ecx, r8d
     or ecx, 0x3800
     mov dword [r15+Insn.opcode_len], 3
     jmp .vex_set
 .vex_map0f:
-    ; 2b: flags de decode da tabela VEX2 (ModRM/imm) quando houver entrada;
+    ; 2b/2c: flags de decode das tabelas derivadas VEX2 (C5) e VEX3 (C4);
     ; a tabela legada tem lacunas (ex.: 0F F2 sem ModRM) e desalinharia.
     movzx r8d, byte [r9]             ; byte de opcode
     cmp byte [r15+Insn.enc], 1
     jne .vex_m0f_legacy
-    cmp byte [r15+Insn.vex_npre], 2   ; só VEX2 (C5); VEX3 (C4) tem tabela própria (2c)
+    cmp byte [r15+Insn.vex_npre], 2
+    je .vex_m0f_v2
+    cmp byte [r15+Insn.vex_npre], 3
     jne .vex_m0f_legacy
+    push r8
+    mov rcx, r15
+    mov edx, r8d
+    sub rsp, 40
+    call dex_vex3_flags
+    add rsp, 40
+    pop r8
+    test eax, 0x100
+    jz .vex_m0f_legacy
+    and eax, 3
+    mov [rbp-80], eax
+    mov ecx, r8d
+    or ecx, 0x0F00
+    mov dword [r15+Insn.opcode_len], 2
+    jmp .vex_set
+.vex_m0f_v2:
     push r8                          ; o callee clobbra r8-r11 (ABI)
     mov rcx, r15
     mov edx, r8d

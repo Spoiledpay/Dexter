@@ -40,7 +40,7 @@ ld.lld 68 MB），并验证运行行为一致。
   重定位、资源和展开信息（`.pdata`/`.xdata`）。
 - **真实 x86-64/x86 解码器**：legacy 前缀、REX、ModRM/SIB、RIP 相对寻址、
   1/2/`0F38`/`0F3A` 表、指令组、x87、VEX/EVEX 和 3DNow!（长度逐字节精确；
-  VEX/EVEX/x87 在 `-native` 中仍回退为 `db`）。
+  VEX2、VEX3 和 x87 已原生输出，EVEX 仍回退为 `db`）。
 - **`-m win64`**：生成 `.asm`，用 `nasm -f win64` 汇编，再用 `link.exe`
   链接；DataDirectory 按节/偏移重新映射。
 - **`-m bin`**：生成自包含的 `.asm`，用 `nasm -f bin` 汇编；这是处理真实 PE
@@ -83,7 +83,7 @@ out\dexter.exe tests\var64.exe -o tests\out\var64_bin.asm -m bin -r -O tests\out
 fc /b tests\var64.exe tests\out\var64_bin.exe
 
 :: 完整测试套件
-tests\run_tests.bat               &:: 470/470
+tests\run_tests.bat               &:: 481/481
 ```
 
 ### 分析示例
@@ -126,7 +126,7 @@ out\dexter.exe app.exe --doctor
 
 ## 测试
 
-- **快速套件**（`tests\run_tests.bat`）：1.2.437 下 **470/470 通过**。
+- **快速套件**（`tests\run_tests.bat`）：1.2.440 下 **481/481 通过**。
 - **慢速套件**（`tests\run_slow.bat`）：**7/7 通过** —— ld.lld 68 MB
   字节一致 + gcc 2 MB 字节一致，并能编译 `hello.c`。
 - **模糊测试**（`tests/fuzz_pe.py`）：损坏的 PE 不得崩溃/挂起；
@@ -138,7 +138,7 @@ out\dexter.exe app.exe --doctor
 
 ## 当前版本
 
-**Dexter 1.2.437**（`-ver`）。每次运行 `build.bat` 都会通过
+**Dexter 1.2.440**（`-ver`）。每次运行 `build.bat` 都会通过
 `version.bin` + `tools\bump_version.ps1` 递增补丁号。
 
 ## 已知限制（如实说明）
@@ -149,8 +149,8 @@ out\dexter.exe app.exe --doctor
   （ADR-0004）。可靠路径是 `-m bin -native -r`。
 - x64 的 SIB-abs 符号索引仅在 `ImageBase < 2 GiB` 时可行
   （disp32 为符号扩展）；超出后保持数值形式且字节一致。
-- VEX3/EVEX 已按字节精确解码，但原生发射器仍使用 `db`
-  （VEX2 与 x87 已输出原生指令）。
+- EVEX 已按字节精确解码，但原生发射器仍使用 `db`
+  （VEX2、VEX3 与 x87 已输出原生指令；VEX3 使用 `{vex3}`）。
 - `-no-imports` 会关闭 GCC personality 检测（已记录的限制）。
 - R-6.6（可优化 IR + 自有后端，不依赖 nasm）仍在未来计划中。
 

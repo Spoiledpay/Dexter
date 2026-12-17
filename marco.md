@@ -3,7 +3,7 @@
 > Arquivo de acompanhamento. Leitura: `skill.md` → `Projeto.md` → este arquivo → `docs/ROADMAP.md`.
 > Marcar `[x]` somente com teste verde (`tests\run_tests.bat`). Nada é "pronto" sem prova.
 
-## 0. Onde estamos (2026-12-16, Dexter 1.2.437)
+## 0. Onde estamos (2026-12-16, Dexter 1.2.440)
 
 - [x] Fases 0–4 + modo `-m bin` (round-trip byte-idêntico hello/var64)
 - [x] R-6.1 `-native` opt-in (round-trip corpus simples)
@@ -46,7 +46,7 @@
 - [x] Build: `build.bat` (`[0/3]` versão → `[1/3]` nasm → `[2/3]` link). Requer `nasm.exe` + `link.exe` + `kernel32.lib`
 - [x] CTX (`ctx.exe`, no PATH): `build.bat` registra proveniência (`ctx build record out\dexter.exe`) + atualiza índice (`ctx scan`) a cada build (best-effort). Uso obrigatório em `skill.md` §10 (descoberta/memórias/decisões/build/auditoria). `.ctx/` ignorado; `.ctx.yaml` versionado. Higiene: `tests/ld.lld.asm` (734 MB gerado) destrackeado (estourava o índice do CTX a ~3 GB).
 - [x] Versão: `version.bin` (magic `DXVB`) + `tools/bump_version.ps1` + `-ver`/banner dinâmicos
-- [x] Suite rápida: `tests\run_tests.bat` (seções `[0]`–`[61]` + `[2b]`, 470 checks em 1.2.437; 447 com `DEXTER_SKIP_LARGE=1`)
+- [x] Suite rápida: `tests\run_tests.bat` (seções `[0]`–`[62]` + `[2b]`, 481 checks em 1.2.440; 458 com `DEXTER_SKIP_LARGE=1`)
 - [x] Suite lenta: `tests\run_slow.bat` (`[S1]` round-trip `ld.lld.exe` 68 MB + `[S2]` gcc byte-idêntico+comportamento)
 - [x] Corpus: `hello/tiny/loop/strings/no_relocs/jtable/t32` (round-trip bin-native) + `var64/gcc/ld.lld` (bin) + `gcc` (`-native-bin` byte-idêntico + comportamento = R-8.2 FECHADA) + negativos `var32/link` (saída 3)
 - [x] Regra D-12: checar dexter com `if !errorlevel! NEQ 0` (crash é negativo; `if errorlevel 1` ignora AV)
@@ -217,8 +217,8 @@ Inspiração REA: `binary_overview` / `inspect_analysis_view` / `--json` / evide
   com mensagem `pcrel` + `-m bin`; geração pura segue e o caminho fiel do
   `exc` é `-m bin -native -r` (exit 42). Gates de rebuild migraram de `exc`
   para `var64` (5 dirs/62 imports) e `notepad`. `PE_NOTES §30`.
-- Placar honesto: **470 passam, 0 falham** (`tests\run_tests.bat → 470/470 OK`
-  em 1.2.437; 447/447 em `DEXTER_SKIP_LARGE=1`). Lenta `run_slow.bat`:
+- Placar honesto: **481 passam, 0 falham** (`tests\run_tests.bat → 481/481 OK`
+  em 1.2.440; 458/458 em `DEXTER_SKIP_LARGE=1`). Lenta `run_slow.bat`:
   **7/7**. Build: `build.bat` OK. CI GitHub Actions: verde no commit
   publicado da 1.2.435.
 - [x] **Publicação 1.2.419** (2026-10-22): README PT/EN/CN, GitHub Sponsors,
@@ -250,14 +250,22 @@ Inspiração REA: `binary_overview` / `inspect_analysis_view` / `--json` / evide
   caller de `dex_vex2_flags` (AV), `.vex_set` lendo `eax` e vvvv=0 nas
   entradas sem vvvv (cobertura). Fixture 1442 instruções: 1418 nativas + 24
   db; bin byte-idêntico, exit 42. `PE_NOTES §33`, ADR-0007.
+- [x] **2c — VEX3 nativo** (1.2.440, `[62]` 11 checks): tabela derivada
+  `vex3_tbl.inc` (mm/pp/W/L/opcode; 1347 linhas, 16 grupos `/N`, 623 db) via
+  `tools/gen_vex3.py` (capstone + NASM `{vex3}`); `vex3.asm` com
+  `dex_vex3_desc`/`flags`; extensões `.build_rm` VEX.B/X; keyword de memória
+  VEX/EVEX pelo size; fixture 5017 instruções: 4394 nativas + 623 db, bin
+  byte-idêntico e exit 42. `PE_NOTES §34`, ADR-0008.
 - [x] **Publicação 1.2.435** (2026-10-22): tag `v1.2.435` no commit
   publicado e release com `dexter.exe` + zip + `SHA256SUMS.txt`; assets
   conferidos de volta (`-ver` = 1.2.435). Detalhe em §9.5.
-- [ ] **Próxima fila (1.2.435, ordem fixa):** (1) **2c/2d — VEX3/EVEX**
-  (mesma metodologia por mapa/pp/W/L; EVEX com máscara/broadcast/`disp8*N`);
-  (2) **R-6.6 opção C** — IR otimizável + backend próprio; (3) evolução
-  2c-2(b): pós-patch dos campos pcrel do LSDA (parser DWARF EH) + reverter
-  a recusa para esses PEs. Espelho em `docs/ROADMAP.md` ("Fila de execução").
+- [ ] **Próxima fila (1.2.440, ordem fixa):** (1) **2d — EVEX (62) nativo**
+  (máscara `{k}`, `{z}`, broadcast, rounding, `disp8*N`; mesma metodologia
+  derivada); (2) **R-6.6 opção C** — IR otimizável + backend próprio;
+  (3) evolução 2c-2(b): pós-patch dos campos pcrel do LSDA (parser DWARF EH)
+  + reverter a recusa; (4) auditoria/fix de VEX2 para opcodes de grupo
+  `0F 71/72/73/AE` (lacuna achada na tabela 2b: `gen_vex2.py` não varria `/N`).
+  Espelho em `docs/ROADMAP.md` ("Fila de execução").
 
 ## 9. Publicação 1.2.419 — CI, README trilíngue e release (2026-10-22)
 

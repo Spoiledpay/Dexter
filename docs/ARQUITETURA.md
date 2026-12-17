@@ -49,10 +49,11 @@ dex_disasm_one + dex_build_operands (semantics.asm)
               ─► R-6.4 lift (DexOp->IR) + codegen (IR->AsmBuf via emit_native)
 ```
 
-Estado em 2026-12-16 (R-6.1-R-6.5 fechados; suíte 470/470 em 1.2.437;
+Estado em 2026-12-16 (R-6.1-R-6.5 fechados; suíte 481/481 em 1.2.440;
 D-19 2b fechada — import table simbólica no `win64 -native` —, 2c fix:
 disp32 RIP relocável + REX exato + `bss` nobits, 2c-3 tail de `.data` e
-2c-2 recusa honesta do EH C++ do GCC por ADR-0004):
+2c-2 recusa honesta do EH C++ do GCC por ADR-0004; 2b VEX2 e 2c VEX3
+nativos, 2d EVEX ainda `db`):
 `-native` liga
 `dex_build_operands` + `dex_emit_native` no walker (`.wcs_emit` →
 `.wcs_oploop` valida refs com label via `.cs_in_code` → snapshot/rollback
@@ -216,6 +217,16 @@ R-6.6 (IR otimizável + backend próprio) segue futura — ver
    link com `-native -r`, sai 4 e recomenda `-m bin` (ADR-0004). As tabelas
    LSDA/`/NNN` são pcrel e o `link.exe` não as relocaliza; `-m bin -native
    -r` segue fiel. `-native` sem `-r` continua gerando/auditando.
+20. **VEX3 nativo (2c) — tabela derivada com grupos `/N`.** Tabela
+    `vex3_tbl.inc` indexada por (mm, pp, W, L, opcode) com 1347 linhas e
+    16 grupos (ModRM.reg=/N via sub-tabela de 8 ponteiros); gerador usa
+    NASM com decorador `{vex3}` (força C4; sem ele o NASM escolheria C5) e
+    capstone como descritor. Emissor prefixa `{vex3}` e emite keyword de
+    memória para VEX/EVEX quando `DexOp.size` é explícito (G32/G64 viram
+    dword/qword; ex. `vcvtsi2ss W=1`); `.build_rm` usa `vex_b`/`vex_x` como
+    extensão B/X. 4394 nativas + 623 db no fixture de 5017 instruções
+    (W/L normalizados, FMA4/is4 em imm8). Verificação: `[62]`,
+    `tests/vex3_native_check.py`; ADR-0008, `PE_NOTES §34`.
 
 ## Mapa de arquivos
 
@@ -233,9 +244,11 @@ R-6.6 (IR otimizável + backend próprio) segue futura — ver
 - `src/disasm/`: `decoder.asm` (LDE + VEX `C4/C5` + EVEX `62`: prefixo em
   `npre`, mapa 0F/0F38/0F3A, `Insn.enc`), `prefixes.asm`, `modrm.asm`,
   `opcode_tbl.asm` (flags 1/2/38/3A + mnemônicos), `operands.asm`,
-  `semantics.asm` (`dex_build_operands`: whitelist; VEX/EVEX → `db`),
-  `x87.asm` (`dex_x87_mne`: mnemônico real D8-DF por opcode+ModRM),
-  `emit_nasm.asm` (db + labels + `-hex`).
+  `semantics.asm` (`dex_build_operands`: whitelist; VEX2/VEX3/x87 nativos,
+  EVEX → `db`), `x87.asm` (`dex_x87_mne`: mnemônico real D8-DF por
+  opcode+ModRM), `vex.asm`/`vex2_tbl.inc` (VEX2) e `vex3.asm`/`vex3_tbl.inc`
+  (VEX3: mapas 0F/38/3A, W, grupos `/N`), `emit_nasm.asm` (db + labels +
+  `-hex`, decorador `{vex3}`).
 - `src/gen/`: `asm_buffer.asm`, `labels.asm`, `symbols.asm`, `strings.asm`
   (pool), `rebuild.asm` (generate win64/bin + rebuild + patch_dirs).
 - `src/front/`: `lexer.asm` (`dex_lex_one`: buf/len/pos + `DexToken` →

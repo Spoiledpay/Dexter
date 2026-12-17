@@ -83,6 +83,7 @@ s_tword      db "tword ", 0
 s_st         db "st", 0
 s_xmm        db "xmm", 0
 s_ymm        db "ymm", 0
+s_pfx_vex3   db "{vex3} ", 0
 s_kpre       db "k", 0
 s_abs        db "abs ", 0
 s_nosplit    db "nosplit ", 0
@@ -851,6 +852,20 @@ dex_emit_native:
     cmp rax, rcx
     je .en_fs_cmpsq
 .en_fs_done:
+    ; VEX3 (C4) exige o decorador NASM `{vex3}` para forcar o prefixo de
+    ; 3 bytes (sem ele o NASM escolheria C5/VEX2 quando possivel).
+    cmp byte [r15+Insn.enc], 1
+    jne .en_no_v3pfx
+    cmp byte [r15+Insn.vex_npre], 3
+    jne .en_no_v3pfx
+    lea rdx, [rel s_pfx_vex3]
+    mov rcx, rbx
+    sub rsp, 32
+    call asmbuf_append_str
+    add rsp, 32
+    test eax, eax
+    jnz .en_fail
+.en_no_v3pfx:
     mov rdx, [r15+Insn.mne]
     mov rcx, rbx
     sub rsp, 32
@@ -1603,6 +1618,11 @@ dex_emit_native:
     ; Formas: [rel label] (RIP: base==NOBASE && !has_sib)
     ;         [abs] (SIB-abs: base==NOBASE && has_sib)
     ;         [0xVA] (x32 absoluto) / [seg:base+index*scale±disp]
+    ; VEX/EVEX: o tamanho do operando de memoria pode ser ambiguo mesmo
+    ; com REG presente (ex.: vcvtsi2ss W=1 xmm,xmm,qword [mem]); emite o
+    ; keyword pelo DexOp.size (NOSZ = sem keyword).
+    cmp byte [r12+Insn.enc], 0
+    jne .fo_memsize
     ; Prefixo de tamanho (vale p/ TODAS as formas; gcc-native): sem REG
     ; em qualquer op E mne != lea. Decidido aqui; corpos só emitem colchetes.
     ; prefixo de tamanho?

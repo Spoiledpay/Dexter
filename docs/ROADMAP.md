@@ -1,7 +1,7 @@
 # Dexter — Roadmap (requisitos R-x.y + status real)
 
 Legenda: `[x]` implementado + testado em Windows (`tests\run_tests.bat`
-**470/470 OK** em 1.2.437; lenta `run_slow.bat` **7/7**); `[ ]` futuro.
+**481/481 OK** em 1.2.440; lenta `run_slow.bat` **7/7**); `[ ]` futuro.
 IDs estáveis para branches/commits. **Fonte única da fila de execução:**
 `marco.md` §8 — este arquivo registra o status por requisito.
 
@@ -61,9 +61,21 @@ IDs estáveis para branches/commits. **Fonte única da fila de execução:**
   (cobertura). Fixture `tests/vex2nat.asm` (1442 instruções) + oráculo
   `vex2_native_check.py`: 1418 nativas + 24 db, bin byte-idêntico e exit 42.
   `PE_NOTES §33`, ADR-0007.
-- [ ] **2c/2d — VEX3 (C4: 0F/38/3A, W) e EVEX (62)**: mesma metodologia
-  (tabela derivada por (mapa, pp, W, L, opcode)); no EVEX, máscara `{k}`,
-  `{z}`, broadcast e `disp8*N` comprimido. Ordem: VEX3 → EVEX.
+- [x] **2c — VEX3 nativo** (1.2.440, `[62]` 11 checks): tabela derivada
+  `src/disasm/vex3_tbl.inc` por (mm, pp, W, L, opcode) com 1347 linhas
+  (1363 descritores, 16 grupos ModRM.reg=/N, 623 db declaradas: W/L
+  reservados/ignorados e FMA4/is4 com registrador em imm8), gerada por
+  `tools/gen_vex3.py` (capstone + NASM com `{vex3}`). `dex_vex3_desc`/
+  `dex_vex3_flags` em `src/disasm/vex3.asm`; semântica reusa `DexOp` e
+  estende `.build_rm` para VEX/EVEX.B/X; emitter prefixa `{vex3}` e emite
+  keyword de memória para VEX/EVEX quando o tamanho é explícito (ex.:
+  `vcvtsi2ss W=1` exige `qword [mem]`). Fixture `tests/vex3nat.asm`
+  (5017 instruções) + `tests/vex3_native_check.py`: 4394 nativas + 623 db,
+  bin byte-idêntico e exit 42; win64 `-native -r` exit 42. `PE_NOTES §34`,
+  ADR-0008.
+- [ ] **2d — EVEX (62) nativo**: mesma metodologia derivada; requer máscara
+  `{k}`, `{z}`, broadcast, rounding e `disp8*N` comprimido (AVX-512).
+  Próxima fila de execução.
 - [ ] **R-6.6 (opção C)** — IR otimizável + backend próprio (`-f bin` sem
   nasm). Depende de R-6.1–R-6.5 (fechados) e do corpus estável.
 - [ ] **Cobertura de imports por ordinal** no `-overview`/`-json` (R-7.1):
@@ -128,7 +140,7 @@ IDs estáveis para branches/commits. **Fonte única da fila de execução:**
   Corpus `tests/vex.asm` + driver `tests/x87_check.asm` + `[39]` (29 checks):
   limites byte-a-byte (VEX2/VEX3/0F38/0F3A/EVEX/3DNow) + round-trip
   byte-idêntico + comportamento (`exit 42`). Limite honesto: semântica de
-  label/operando de VEX/EVEX segue futura (db byte-exato)
+  EVEX segue futura (db byte-exato); VEX2/VEX3/x87 já são nativos (2a/2b/2c)
 
 ## Fase 3 — Imports/Exports/Relocs `[x]`
 

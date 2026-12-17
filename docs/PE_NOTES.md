@@ -793,5 +793,56 @@ monta o `.asm` inteiro com `nasm -f bin` e compara **byte a byte** com o
 + 24 db declaradas**; `-m bin -native -r` byte-idêntico (exit 42) e
 `-native -r` win64 linka e roda 42. Suíte **464/464**, lenta 7/7, CI 441/441.
 
+## 34. VEX3 nativo (2c) — tabela derivada com `{vex3}` e grupos ModRM.reg=/N (2026-12-16)
+
+VEX3 (`C4`) cobre mapas `0F`/`0F38`/`0F3A`, `W=0/1`, `L=0/1`, `pp=0..3` e
+extensões `R/X/B` de memória. `tools/gen_vex3.py` deriva a tabela
+`src/disasm/vex3_tbl.inc` com capstone + NASM como juiz, usando o decorador
+NASM **`{vex3}`** no texto candidato — sem ele o NASM reencoda `C4` do mapa
+0F/W=0 como `C5` (VEX2) e o teste `fc /b` quebraria. Resultado: **1347
+linhas** (1363 descritores, 16 grupos `/N`, 623 db declaradas; 221 `vvvv`
+unused + 503 used). As 623 db são W/L reservados ou ignorados pelo NASM
+(ex.: `W=1` em instrução WIG) e FMA4/is4 com o 4º registrador no `imm8`
+(`vpermil2ps`, `vblendvps`, `vfmaddps` etc., fora do modelo de 3 DexOps +
+imm8).
+
+**Grupos `/N`**: `0F 71/72/73` (shifts com imm8: dest no `vvvv`, fonte em
+`rm`, `/2,/4,/6,...`) e `0F AE /2,/3` (`vldmxcsr`/`vstmxcsr`), além de
+BMI (`0F38 F3 /1,/2,/3` = `blsr`/`blsmsk`/`blsi`). A chave primária
+`(mm,pp,W,L,op)` aponta um descritor-cabeçalho (flag `0x20`) cujo `dq` é uma
+tabela de 8 ponteiros escolhida por `(ModRM>>3)&7`; os flags de decode
+(ModRM/imm) do cabeçalho são uniformes por opcode. Sem tratar grupos, esses
+opcodes caíam em `db` (e o mesmo bug existe no gerador VEX2 2b —
+`gen_vex2.py` não varria `/N`; registrado na próxima fila).
+
+**Bugs reais encontrados e corrigidos no caminho**:
+
+1. **`vcvtsi2ss W=1` com memória**: o fixture reencodou `C4 E1 EA 2A ...`
+   como `C4 E1 6A ...` (W=0) porque o emissor omitia o keyword de memória
+   quando havia REG nos operandos (regra legada). Em VEX/EVEX o tamanho pode
+   ser ambíguo: `.build_rm`/semântica passam a mapear classes G32/G64 (e
+   M1/M2/M4/M8) para `DexOp.size`, e `.fo_mem` emite `dword`/`qword` mesmo
+   com REG presente (`NOSZ` continua sem keyword).
+2. **Base/índice estendidos**: `.build_rm` só olhava `REX.B/X`; em VEX3
+   `vex_b`/`vex_x` (0/8) são a extensão. Corrigido nos caminhos 64/32 bits
+   (base, índice SIB, rm reg).
+3. **Compare pseudo-mnemônico**: capstone decodifica `0F C2` com imm `0x1B`
+   como `vcmpfalse_osps` e esconde o imm na lista de operandos; o NASM
+   aceita o pseudo-mnemônico sem imm explícito. O gerador marca `imm=1` no
+   TSV (decode) e o fixture anexa o byte no encoding sem imprimir imediato
+   (senão sairia `vcmp... xmm1,xmm2,xmm3, 0x1B`, rejeitado pelo NASM).
+4. **Fallback legado 38/3A**: após chamar `dex_vex3_flags`, `rcx` era
+   clobberado; o caminho legado passou a usar `r8d` preservado (senão um
+   encoding fora da tabela desalinharia o sweep).
+5. **Corpus `vex.asm` (`[39]`)**: checks antigos exigiam `db` para VEX3;
+   atualizados para as linhas nativas `{vex3} vfmadd213ps` / `{vex3}
+   vpermilps`, e `vex3.obj` entrou no link do driver `imp_check`.
+
+**Prova**: fixture `tests/vex3nat.asm` (5017 instruções, uma `db` por
+linha, exit 42) + manifesto `tests/expected/vex3nat.tsv` + oráculo
+`tests/vex3_native_check.py` (nasm `-f bin` do `.asm` gerado == `.exe` byte
+a byte; 4394 nativas + 623 db); `-m bin -native -r` byte-idêntico (exit 42)
+e `-native -r` win64 exit 42. Suíte **481/481** (1.2.440).
+
 
 
