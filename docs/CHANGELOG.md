@@ -32,6 +32,17 @@ Formato: Keep a Changelog. Versões: `vX.Y.Z` (motor.novidades.correções).
 - `tests/vex3_native_check.py`: 4394 nativas + 623 db declaradas; `-m bin
   -native -r` byte-idêntico e exit 42.
 
+- **Publicação `v1.2.440`**: tag anotada em `1af1ba0`, CI verde no run
+  `49953354984` (`windows-latest`), release
+  `https://github.com/Spoiledpay/Dexter/releases/tag/v1.2.440` com
+  `dexter.exe` (201728 B), `dexter-v1.2.440-win64.zip` (81837 B) e
+  `SHA256SUMS.txt`; assets baixados de volta, SHA-256 conferem
+  (`dexter.exe` `843ccf58...`, zip `02ffc61d...`) e `dexter.exe -ver` =
+  1.2.440 (exit 0).
+- `Projeto.md`, `marco.md` e `skill.md` fora do controle de versão
+  (mantidos locais, ignorados no `.gitignore`); READMEs, `guia.md` e
+  `docs/` públicos seguem versionados.
+
 ### Limites honestos / próxima fila
 
 - EVEX (2d) segue `db` byte-exato (máscara `{k}`, `{z}`, broadcast,
