@@ -2,7 +2,7 @@ version: "1.0"
 name: Dexter
 language: asm
 created_at: 2026-10-16T21:37:42.3649225-03:00
-updated_at: 2026-12-16T22:27:56.710378-03:00
+updated_at: 2026-12-16T22:36:35.0220281-03:00
 files:
     include\dexter.inc:
         imports:
@@ -8637,9 +8637,9 @@ files:
         calls:
             - ExitProcess
         package: ""
-        size: 418847
-        modified_at: 2026-12-16T22:23:43.6815598-03:00
-        hash: 62d4e46ed49a199992c3ecdff7cd0e8a203329828f58a8caf29112270a56dea5
+        size: 418861
+        modified_at: 2026-12-16T22:31:50.8059605-03:00
+        hash: 214a74ad7375a014b552c465d65540150b1bf960205404c90a9db117c737c088
     tests\vex3_native_check.py:
         imports:
             - pathlib
@@ -9113,9 +9113,9 @@ files:
             - print
             - variante
         package: ""
-        size: 11636
-        modified_at: 2026-12-16T22:17:19.5337348-03:00
-        hash: 81926cb6bc0a2d8cb5397717fce8ace00d47787059bc7a142cd769d18a4d5a91
+        size: 12771
+        modified_at: 2026-12-16T22:29:41.7226152-03:00
+        hash: e773cd4e17b2feb48280303a549ffe8ee21531e249abf689dc4abf0a62984f28
 memories:
     - id: 2ecde199-d6a3-ca7f-1b8e-29a27bf49033
       title: 'D-20: codegen nativo byte-fiel em PE MS (encoding load/store + segmento)'
